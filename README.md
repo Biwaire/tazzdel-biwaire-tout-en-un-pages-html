@@ -1,0 +1,70 @@
+# Dashboards animés pour Home Assistant (HTML) : détection Zendure et Izypower / Isypower
+
+52 dashboards animés au format HTML, avec le « Tout en un 180 » : on glisse le doigt pour passer d'un dashboard à l'autre. Les batteries **Zendure** ou **Izypower / Isypower** sont détectées automatiquement.
+
+> **Version de test.** Cette version est partagée telle quelle : elle fonctionne sur mes installations, mais je n'ai pas pu la tester dans tous les cas. Ce n'est pas une carte : il n'y a ni éditeur visuel ni installation par le Marketplace. Les pages se copient dans le dossier `www` de Home Assistant.
+
+**Création des dashboards et du « Tout en un » : tazzdel.**
+**Détection Izypower / Isypower : Damien (Biwaire).**
+
+## Ce qui a changé par rapport aux fichiers d'origine
+
+Les pages sont celles de tazzdel, avec les mêmes noms de fichiers. La seule modification est la détection automatique des batteries **Izypower / Isypower** (capteurs `…_pile_average` et `…_ac_input_power` / `…_ac_output_power`), en plus de la détection Zendure d'origine. Le « Tout en un 180 » est celui de tazzdel, avec un commentaire de crédits en tête et trois changements : si le réglage « Fichier Eco » enregistré dans le navigateur est vide, il reprend le nom par défaut ; la vue « Centrale », trop lourde, a été retirée de la liste ; et les dashboards sans fichier dans `www` sont masqués au lieu d'être grisés.
+
+« Eco zendure 109 » n'est pas modifiée, car son moteur est différent. « Bilan nuit » a un moteur différent aussi : elle reconnaît les capteurs `…_ac_input_and_output` des Izypower / Isypower pour la puissance des batteries.
+
+Les pages fonctionnent donc avec une installation Zendure, comme avant, ou Izypower / Isypower.
+
+Chaque page modifiée porte en tête un commentaire avec les crédits (création : tazzdel · détection Izypower / Isypower : Damien (Biwaire) · licence CC BY-NC-SA 4.0). Le « Tout en un 180 » et « Eco zendure 109 » sont ceux de tazzdel, avec seulement un commentaire de crédits et de licence en tête (création : tazzdel · licence CC BY-NC-SA 4.0).
+
+## Installation
+
+1. Télécharge le dossier [`www`](www) (ou le zip de la dernière [release](../../releases)).
+2. Copie les fichiers de ton choix dans `/config/www/` de Home Assistant (add-on *File editor*, dossier `www`, bouton *Upload*). Garde le nom exact des fichiers. Home Assistant refuse les fichiers de plus de 16 Mo : ici, le plus gros fichier (Eco zendure 109) pèse 7,6 Mo.
+3. Ajoute une carte **Page web** (`iframe`) dans ton dashboard :
+
+```yaml
+type: iframe
+url: /local/Zendure%20Tout%20en%20un%20180%20partage.html?v=180
+aspect_ratio: '16:9'
+```
+
+Les espaces du nom de fichier s'écrivent `%20`. Pour une page seule, remplace le nom, par exemple :
+
+```yaml
+type: iframe
+url: /local/Voyage%20dans%20le%20temps%20Zendure%205%20partage.html?v=1
+aspect_ratio: '16:9'
+```
+
+Le « Tout en un » n'affiche que les dashboards que tu as copiés dans `www`.
+
+## Premier lancement
+
+1. Les batteries, le solaire et le réseau sont détectés automatiquement.
+2. Sinon, ouvre le menu (les trois traits) et choisis tes capteurs une fois.
+3. Dans le « Tout en un » : bouton carré, puis **Copier les capteurs vers tous les autres**.
+
+## Mise à jour
+
+Remplace les fichiers dans `www`, puis vide le cache du navigateur (Ctrl + F5) ou de l'application Home Assistant. Tu peux aussi augmenter le `?v=1` de l'URL.
+
+## Les dashboards
+
+Arbre de vie, Arbre des Nuages, Atelier Horloger, Atelier de Firmin, Bilan nuit, Camelot, Centrale hydro, Centrale sous-marine, Centrale en coupe, Centrale souterraine, Centre de contrôle, Cerveau, Chutes géantes, Circuit, Circuit miniature, Circuit imprimé, Cité des Elfes, Compteurs, Eco zendure, Équilibriste, Flux d'énergie Pro, Île autonome, Jackpot, Jardin japonais, L'Enchanteur, La Ferme, La Ruche, Laboratoire, Le Kraken des Abysses, Le Moulin, Le Village des Pompouilles, Les 4 saisons, Les Pionniers du Cosmos, Les Pompouilles, Maison, Nexus Stellaire, Plan holographique, Port autonome, Robot, STEP, Salle énergie, Station, Station orbitale, Supervision sous-marine, Tableau, Train électrique, Usine, Village des Collines, Village des Orques, Village pétrifié, Ville Éco, Voyage dans le temps.
+
+Quatre dashboards du « Tout en un 180 » ne sont pas encore dans ce dépôt (Cœur Étoile, Grand Salon Art Déco, Nexus Étincelles, Pixel Aventure) : ils arriveront dès que tazzdel me les transmet. Le « Tout en un » masque automatiquement les dashboards dont le fichier n'est pas dans `www` (ni tuile grisée, ni message) : ils apparaîtront tout seuls dès que tu copies leur fichier.
+
+## Les cartes
+
+Certains de ces dashboards existent aussi en **carte Home Assistant**, avec éditeur visuel, installable par le Marketplace. Voir mes autres dépôts.
+
+## Licence
+
+[CC BY-NC-SA 4.0](LICENSE) : partage et modification autorisés, sans usage commercial, en citant les auteurs et sous la même licence.
+
+## Assistance
+
+L'aide est donnée uniquement pour la version officielle, non modifiée, de ce dépôt.
+
+Ne partage jamais ton token ni ta clé Zendure.
