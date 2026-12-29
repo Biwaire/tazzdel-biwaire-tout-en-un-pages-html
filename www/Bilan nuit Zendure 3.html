@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<!--
+ * Détection automatique Zendure ou Izypower / Isypower.
+ * Création : tazzdel · Détection Izypower / Isypower : Damien (Biwaire) · Licence CC BY-NC-SA 4.0
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilan nuit Zendure 3 · charge en heures creuses, décharge le jour</title>
+<style>
+:root{--bg:#06101f;--pan:rgba(16,34,64,.78);--li:rgba(140,190,255,.22);--tx:#eaf3ff;--mu:#9fc3e6;--ok:#4ade80;--ko:#fb923c;--hc:#60a5fa;--sun:#facc15;--cost:#f97316}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 20% 0%,#12305c 0%,transparent 60%),radial-gradient(900px 600px at 100% 100%,#2a1d4a 0%,transparent 55%),var(--bg);color:var(--tx);font:600 16px 'Segoe UI',Roboto,Arial,sans-serif}
+body{padding:18px 22px;overflow:auto}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:26px;margin:0;font-weight:800;letter-spacing:.2px}
+h1 small{display:block;font-size:14px;color:var(--mu);font-weight:600;margin-top:2px}
+.sp{flex:1}
+.chip{padding:8px 14px;border-radius:999px;background:var(--pan);border:1px solid var(--li);font-size:15px;white-space:nowrap}
+.chip b{font-weight:800}
+.btn{all:unset;cursor:pointer;padding:9px 16px;border-radius:12px;background:rgba(59,130,246,.25);border:1px solid #60a5fa;font-weight:800}
+.btn:hover{background:rgba(59,130,246,.4)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.k{padding:14px 16px;border-radius:18px;background:var(--pan);border:1px solid var(--li)}
+.k span{display:block;color:var(--mu);font-size:15px}
+.k b{font-size:34px;font-weight:800}.k i{font-style:normal;color:var(--mu);font-size:16px}
+.k small{display:block;color:var(--mu);font-size:13.5px;margin-top:4px;line-height:1.35}
+.box{padding:14px 16px;border-radius:18px;background:var(--pan);border:1px solid var(--li);margin-bottom:14px}
+.box h2{margin:0 0 8px;font-size:18px;font-weight:800}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mu);margin-bottom:6px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg text{font:600 12px 'Segoe UI',Roboto,Arial;fill:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{color:var(--mu);text-align:left;padding:7px 6px;border-bottom:1px solid var(--li);font-weight:700}
+td{padding:7px 6px;border-bottom:1px solid rgba(140,190,255,.1);font-weight:700}
+td small{color:var(--mu);font-weight:600}
+.note{color:#cfe3ff;font-size:14.5px;line-height:1.55;margin:8px 0 0}
+.pos{color:var(--ok)}.neg{color:var(--ko)}
+#bn{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);opacity:0;transition:.35s;padding:12px 20px;border-radius:14px;background:#0f2a4d;border:1px solid #60a5fa;font-weight:800;z-index:30}
+#bn.on{transform:translate(-50%,0);opacity:1}
+#ov{position:fixed;inset:0;background:rgba(2,8,20,.7);display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:20}
+#ov.on{display:flex}
+.pn{width:min(860px,100%);background:#0b1b36;border:1px solid #3b82f6;border-radius:22px;padding:20px 22px;position:relative}
+.pn h3{margin:0 0 12px;font-size:22px}
+.pn h4{margin:18px 0 6px;font-size:17px;color:#cfe3ff}
+.x{all:unset;cursor:pointer;position:absolute;right:16px;top:14px;width:40px;height:40px;border-radius:50%;text-align:center;line-height:40px;background:rgba(255,255,255,.08);font-size:20px}
+.md{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.md button{all:unset;cursor:pointer;padding:12px;border-radius:14px;text-align:center;background:rgba(255,255,255,.05);border:1.5px solid var(--li)}
+.md button b{display:block;font-size:18px}.md button small{color:var(--mu);font-size:13px}
+.md button.on{background:rgba(59,130,246,.3);border-color:#93c5fd}
+label{display:block;font-size:15px;font-weight:700;color:#cfe3ff;margin:9px 0}
+label small{display:block;font-weight:600;color:var(--mu);font-size:13px}
+input[type=text],input[type=number],select{width:100%;margin-top:5px;padding:9px 11px;border-radius:11px;border:1.5px solid rgba(140,190,255,.4);background:rgba(4,14,34,.85);color:#fff;font:700 16px 'Segoe UI',Roboto,Arial}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 12px;align-items:center}
+.g3 input{margin:0}
+.ck{display:flex;align-items:center;gap:10px;font-size:15px;margin:8px 0}
+.ck input{width:20px;height:20px}
+.ok{all:unset;cursor:pointer;display:block;margin:18px auto 4px;padding:12px 38px;border-radius:14px;background:linear-gradient(180deg,#22c55e,#15803d);font-weight:800;font-size:19px}
+.tiny{all:unset;cursor:pointer;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.08);font-size:14px;margin-top:6px;display:inline-block}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.hd h2{margin:0}.tabs{display:flex;gap:6px}.tabs button{all:unset;cursor:pointer;padding:7px 16px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--li);font-weight:800}.tabs button.on{background:rgba(59,130,246,.35);border-color:#93c5fd}
+.demo{background:rgba(250,204,21,.15);border-color:#facc15}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}
+/* ===== téléphone en portrait ===== */
+@media (max-width:700px){
+ body{padding:10px 10px 18px;font-size:15px}
+ header{gap:8px;margin-bottom:10px}
+ h1{font-size:21px;width:100%}h1 small{font-size:13px}
+ header .sp{display:none}
+ .chip{font-size:12.5px;padding:6px 10px;white-space:normal;flex:1 1 100%}
+ .btn{padding:8px 14px}
+ #bRef{flex:0 0 auto}#bSet{flex:1;text-align:center}
+ .grid{grid-template-columns:1fr 1fr;gap:8px}
+ .grid .k:last-child{grid-column:1/-1}
+ .k{padding:10px 12px;border-radius:14px}.k span{font-size:13px}.k b{font-size:27px}.k small{font-size:12px}
+ .box{padding:12px;border-radius:14px}
+ .hd{flex-wrap:wrap}.hd h2{font-size:16px;width:100%}.hd .sp{display:none}.tabs{width:100%}.tabs button{flex:1;text-align:center;padding:8px 0}
+ .leg{font-size:12px;gap:10px}
+ /* tableau -> fiches */
+ table,tbody,tr,td{display:block;width:100%}
+ #tb tr:first-child{display:none}
+ #tb tr{border:1px solid var(--li);border-radius:14px;padding:8px 12px;margin-bottom:10px;background:rgba(255,255,255,.03)}
+ #tb td{border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:right}
+ #tb td::before{content:attr(data-l);color:var(--mu);font-weight:700;font-size:13px;text-align:left;flex:0 0 42%}
+ #tb td:first-child{font-size:16px;justify-content:flex-start;text-align:left;border-bottom:1px solid var(--li);padding-bottom:6px;margin-bottom:4px}
+ #tb td:first-child::before{display:none}
+ #tb td .v{text-align:right;font-size:15px}#tb td .v small{font-size:12.5px}
+ .note{font-size:13px}
+ .pn{padding:16px 14px;border-radius:18px}.pn h3{font-size:19px}
+ .md{grid-template-columns:1fr}.g2{grid-template-columns:1fr;gap:0}
+ .g3{gap:6px 8px;font-size:14px}
+ #ov{padding:10px 6px}
+}
+</style>
+</head>
+<body>
+<div id="bn"></div>
+<header>
+  <h1>🌙 Charge de nuit · ☀ soleil <small>charge en heures creuses, décharge en journée : perte ou gain ?</small></h1>
+  <div class="sp"></div>
+  <div class="chip" id="cTar">–</div>
+  <div class="chip" id="cNow">–</div>
+  <button class="btn" id="bRef">↻</button>
+  <button class="btn" id="bSet">⚙ Réglages</button>
+</header>
+<div class="grid" id="kpi"></div>
+<div class="box"><div class="hd"><h2 id="chT">Bilan par cycle (nuit + journée suivante)</h2><div class="sp"></div><div class="tabs"><button data-v="j" class="on">Jours</button><button data-v="m">Mois</button><button data-v="a">Année</button></div></div>
+  <div class="leg"><span><i style="background:var(--cost)"></i>coût de la charge de nuit</span><span><i style="background:var(--hc)"></i>valeur rendue (charge de nuit)</span><span id="lSun"><i style="background:var(--sun)"></i>valeur rendue (surplus solaire)</span><span><i style="background:#fff;border-radius:50%"></i>bilan</span></div>
+  <svg id="ch" width="100%" height="230"></svg></div>
+<div class="box"><table id="tb"></table><p class="note" id="nt"></p></div>
+<div id="ov"><div class="pn" id="pn"></div></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const fr=(v,d=2)=>(+v||0).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const zKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function banner(t){const b=$('#bn');b.textContent=t;b.classList.add('on');clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove('on'),3500)}
+
+/* ---------- réglages (navigateur + compte Home Assistant) ---------- */
+const TEMPO_DEF={bHC:.1356,bHP:.1654,wHC:.1536,wHP:.1921,rHC:.1615,rHP:.7295};   /* grille EDF Tempo au 1er août 2026 */
+const DEF={mode:'hphc',base:.1952,hp:.2941,hc:.2277,plages:'23:00-07:00',tplages:'22:00-06:00',tempo:{...TEMPO_DEF},tempoEnt:'',
+  vente:0,sol:true,bats:'',invBat:false,grid:'',invGrid:false,pv:'',eff:0,jours:30};
+let C=Object.assign({},DEF,(()=>{try{return JSON.parse(localStorage.getItem('bilanNuitZ')||'{}')}catch(e){return{}}})());
+C.tempo=Object.assign({},TEMPO_DEF,C.tempo||{});
+const UKEY='bilan_nuit_zendure';
+function save(){try{localStorage.setItem('bilanNuitZ',JSON.stringify(C))}catch(e){}
+  if(HASS&&HASS.callWS)HASS.callWS({type:'frontend/set_user_data',key:UKEY,value:C}).catch(()=>{})}
+async function loadRemote(){if(!HASS||!HASS.callWS)return;try{const r=await HASS.callWS({type:'frontend/get_user_data',key:UKEY});if(r&&r.value&&typeof r.value==='object'){C=Object.assign({},DEF,r.value);C.tempo=Object.assign({},TEMPO_DEF,C.tempo||{});try{localStorage.setItem('bilanNuitZ',JSON.stringify(C))}catch(e){}}}catch(e){}}
+
+/* ---------- Home Assistant ---------- */
+let HASS=null;
+function getHass(){for(const w of [window.parent,window.top,window]){try{const h=w.document.querySelector('home-assistant');if(h&&h.hass)return h.hass}catch(e){}}return null}
+const S=()=>(HASS&&HASS.states)||{};
+const unit=id=>((S()[id]||{}).attributes||{}).unit_of_measurement;
+const isPow=id=>/^k?W$/.test(unit(id)||'');
+const nm=id=>id+' '+(((S()[id]||{}).attributes||{}).friendly_name||'');
+const num=id=>{const v=parseFloat((S()[id]||{}).state);return isFinite(v)?v*(unit(id)==='kW'?1000:1):null};
+const ZEN=/solarflow|hyper_2000|zendure|electric_level|bat_in_out|_pack|ab2000|ab1000|ab3000/i;
+function pick(re,no){return Object.keys(S()).filter(k=>k.startsWith('sensor.')&&isPow(k)&&re.test(nm(k))&&!(no&&no.test(nm(k)))).sort((a,b)=>a.length-b.length)[0]||''}
+const PRE={grid:'',pv:''};   /* capteurs préréglés (copie perso) */
+function ent(){const st=S();
+  let bats=String(C.bats||'').split(/[,\s]+/).filter(x=>st[x]);
+  if(!bats.length)bats=Object.keys(st).filter(k=>/^sensor\..+_(bat_in_out|ac_input_and_output)$/.test(k)&&isPow(k)).sort();
+  const grid=st[C.grid]?C.grid:st[PRE.grid]?PRE.grid:pick(/grid|r[ée]seau|linky|compteur|meter_power|total_active_power|net_power|import/i,ZEN);
+  const pv=st[C.pv]?C.pv:st[PRE.pv]?PRE.pv:pick(/solar|solaire|photovolt|\bpv\b|_pv_|production|onduleur|inverter|envoy/i,ZEN);
+  return {bats,grid,pv}}
+function effAuto(){const v=Object.keys(S()).filter(k=>/round_trip_efficiency|rendement/i.test(k)).map(k=>parseFloat(S()[k].state)).filter(x=>x>40&&x<100);return v.length?sum(v)/v.length:null}
+const EFF=()=>C.eff>40&&C.eff<100?C.eff:(effAuto()||85);
+function tempoId(){const st=S();if(C.tempoEnt&&st[C.tempoEnt])return C.tempoEnt;const ok=k=>/^(bleu|blanc|rouge|blue|white|red)$/i.test(String(st[k].state));
+  const c=Object.keys(st).filter(k=>/tempo/i.test(k)&&/couleur|color/i.test(k)&&ok(k));return c.find(k=>/actuel|aujourd|today|jour(?!_j1)/i.test(k)&&!/prochain|demain|tomorrow|next/i.test(k))||c.find(k=>!/prochain|demain|tomorrow|next/i.test(k))||''}
+const col=v=>{v=String(v||'').toLowerCase();return /rouge|red/.test(v)?'rouge':/blanc|white/.test(v)?'blanc':/bleu|blue/.test(v)?'bleu':null};
+
+/* ---------- tarifs ---------- */
+function parseR(t){return String(t||'').split(/[,;]+/).map(x=>x.trim().match(/^(\d{1,2})(?:[:h](\d{2}))?\s*[-–à]\s*(\d{1,2})(?:[:h](\d{2}))?$/)).filter(Boolean).map(m=>[+m[1]+(+m[2]||0)/60,+m[3]+(+m[4]||0)/60])}
+function ranges(){return C.mode==='base'?[]:parseR(C.mode==='tempo'?C.tplages:C.plages)}
+function isHC(h){const x=h+.5;return ranges().some(([a,b])=>a<=b?(x>=a&&x<b):(x>=a||x<b))}
+let TCOL=[];   /* historique de la couleur Tempo : [[t, 'bleu'|'blanc'|'rouge']] */
+function colorAt(t){if(TCOL.length&&t<TCOL[0][0])return 'bleu';let c=null;for(const [ts,v] of TCOL){if(ts<=t)c=v;else break}const id=tempoId();return c||(id&&col(S()[id].state))||'bleu'}
+function price(t,hc){if(C.mode==='base')return +C.base;if(C.mode==='hphc')return hc?+C.hc:+C.hp;const c={bleu:'b',blanc:'w',rouge:'r'}[colorAt(t)];return +C.tempo[c+(hc?'HC':'HP')]}
+
+/* ---------- calcul : FIFO par cycle, charge de nuit (n) et surplus solaire (s) ---------- */
+function compute(H){const k=EFF()/100,acc={},q=[];
+  const A=x=>acc[x]||(acc[x]={in:0,cost:0,out:0,val:0,sIn:0,sOut:0,sVal:0,sCost:0,rest:0,sRest:0,col:null});
+  const push=(key,st,tag)=>{const l=q[q.length-1];if(l&&l[0]===key&&l[2]===tag)l[1]+=st;else q.push([key,st,tag])};
+  const take=(e,t,hc)=>{while(e>1e-9&&q.length){const b=q[0],x=Math.min(e,b[1]);b[1]-=x;e-=x;const o=acc[b[0]],v=x*price(t,hc);if(b[2]==='s'){o.sOut+=x;o.sVal+=v}else{o.out+=x;o.val+=v}if(b[1]<=1e-9)q.shift()}};
+  for(const o of H){const d=new Date(o.t),h=d.getHours(),hc=isHC(h),kd=new Date(d);if(h<12)kd.setDate(kd.getDate()-1);const key=zKey(kd),a=A(key);
+    if(C.mode==='tempo'&&h>=6&&h<12&&!a.col)a.col=colorAt(o.t);
+    if(hc&&o.pv<.08){const e=Math.min(o.chg,o.imp);if(e>0){a.in+=e;a.cost+=e*price(o.t,true);push(key,e*k,'n')}}
+    else{if(C.sol&&o.pv>.08){const e=Math.max(0,o.chg-o.imp);if(e>0){const sd=new Date(d);sd.setDate(sd.getDate()-1);const ks=zKey(sd),as=A(ks);as.sIn+=e;as.sCost+=e*(+C.vente||0);push(ks,e*k,'s')}}
+}
+    if(q.length&&o.dis>0)take(o.dis,o.t,hc);   /* une décharge en heures creuses évite le prix HC */
+    while(q.length&&q[0][0]<zKey(new Date(o.t-3*864e5)))q.shift()}   /* stock de plus de 3 jours : considéré perdu */
+  for(const b of q){const o=acc[b[0]];if(b[2]==='s')o.sRest+=b[1];else o.rest+=b[1]}
+  for(const key in acc){const o=acc[key];o.loss=Math.max(0,o.in-o.out-o.rest/k);o.g=o.val+o.sVal-o.cost-o.sCost;o.gn=o.val-o.cost}
+  return acc}
+
+/* ---------- données ---------- */
+let DATA={},DEMO=false,LAST=0;
+async function fetchStats(days){days=days||(+C.jours||30);const E=ent(),ids=[...E.bats,E.grid,E.pv].filter(Boolean);if(!E.bats.length||!E.grid)return null;
+  const t0=new Date();t0.setHours(12,0,0,0);t0.setDate(t0.getDate()-days-1);
+  const r=await HASS.callWS({type:'recorder/statistics_during_period',start_time:t0.toISOString(),statistic_ids:ids,period:'hour',types:['mean']});
+  const tid=C.mode==='tempo'?tempoId():'';TCOL=[];
+  if(tid)try{const hr=await HASS.callWS({type:'history/history_during_period',start_time:t0.toISOString(),entity_ids:[tid],minimal_response:true,no_attributes:true});
+    TCOL=((hr&&hr[tid])||[]).map(x=>[(x.lu||x.lc||0)*1000,col(x.s)]).filter(x=>x[1]).sort((a,b)=>a[0]-b[0])}catch(e){}
+  const H={},f=id=>unit(id)==='kW'?1:.001;
+  for(const id of ids)for(const x of (r&&r[id])||[]){if(x.mean==null)continue;const t=typeof x.start==='number'?x.start:new Date(x.start).getTime(),o=H[t]||(H[t]={t,chg:0,dis:0,imp:0,pv:0}),kw=x.mean*f(id);
+    if(id===E.grid)o.imp=Math.max(0,C.invGrid?-kw:kw);else if(id===E.pv)o.pv=Math.max(0,kw);else{const v=C.invBat?kw:-kw;if(v>0)o.chg+=v;else o.dis-=v}}
+  return Object.values(H).sort((a,b)=>a.t-b.t)}
+function demoHours(days){const H=[],t0=new Date();t0.setMinutes(0,0,0);const n=24*(days||+C.jours||30),cap=10,k=EFF()/100;let soc=3;
+  for(let i=n;i>0;i--){const t=t0.getTime()-i*3600e3,h=new Date(t).getHours(),day=Math.floor((i+t0.getHours())/24),cl=.45+.55*Math.abs(Math.sin(day*1.7)),
+    night=isHC(h),sun=h>=10&&h<16,m=h>=7&&h<11&&!night,ev=h>=17&&h<24&&!night;
+    const sea=.35+.65*Math.max(0,Math.cos((new Date(t).getMonth()-5.5)/12*2*Math.PI)*.5+.5),pv=h>=8&&h<18?(sun?2.6:.7)*cl*sea*1.6:0,want=night?(h<5?1.2:0):sun?Math.max(0,pv-.9):0;
+    const chg=Math.min(want,(cap-soc)/k);soc+=chg*k;const dis=Math.min(m?.6:ev?1.0:.15*(!night&&!sun),soc);soc-=dis;
+    H.push({t,chg,dis,imp:night?chg+.3:Math.max(0,.5+dis*0-pv),pv})}
+  return H}
+let VIEW='j',DATAL=null,LASTL=0;
+async function refresh(force){HASS=getHass();DEMO=!HASS;if(!force&&Date.now()-LAST<240000)return;LAST=Date.now();
+  let H=null;if(!DEMO){try{H=await fetchStats()}catch(e){H=null}}
+  if(!H){if(!DEMO){render(null);return}H=demoHours()}
+  DATA=compute(H);if(VIEW!=='j')await refreshLong(force);render(DATA)}
+/* vue mois / année : 365 jours de statistiques horaires (Home Assistant les garde sans limite) */
+async function refreshLong(force){if(DATAL&&!force&&Date.now()-LASTL<3600e3)return;LASTL=Date.now();
+  let H=null;if(!DEMO){try{H=await fetchStats(365)}catch(e){H=null}}if(!H)H=DEMO?demoHours(365):null;DATAL=H?compute(H):null}
+
+/* ---------- affichage ---------- */
+const dLab=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+const sg=v=>(v>=0?'+':'')+fr(v,2);
+const CE={bleu:'🔵',blanc:'⚪',rouge:'🔴'};
+function chips(){const id=tempoId(),c=id&&col(S()[id].state);
+  $('#cTar').innerHTML=C.mode==='base'?'💶 Base <b>'+fr(C.base,4)+' €</b>':C.mode==='hphc'?'💶 HP <b>'+fr(C.hp,4)+'</b> · HC <b>'+fr(C.hc,4)+' €</b> · '+esc(C.plages):'💶 Tempo '+(c?CE[c]+' jour <b>'+c+'</b>':'')+' · HP <b>'+fr(price(Date.now(),false),4)+'</b> · HC <b>'+fr(price(Date.now(),true),4)+' €</b>';
+  if(DEMO){$('#cNow').className='chip demo';$('#cNow').textContent='Démo : ouvre-moi dans Home Assistant';return}
+  const E=ent();let b=0;for(const x of E.bats){const v=num(x);if(v!=null)b+=C.invBat?v:-v}
+  const g=E.grid?num(E.grid):null,p=E.pv?num(E.pv):null,h=new Date().getHours();
+  $('#cNow').className='chip';$('#cNow').innerHTML=(isHC(h)?'🌙 heures creuses':'☀ heures pleines')+' · 🔋 '+(Math.abs(b)<15?'repos':(b>0?'charge ':'décharge ')+'<b>'+Math.round(Math.abs(b))+' W</b>')+(p!=null?' · ☀ '+Math.round(p)+' W':'')+(g!=null?' · ⚡ '+Math.round(C.invGrid?-g:g)+' W':'')}
+function render(D){chips();const sol=C.sol;$('#lSun').style.display=sol?'':'none';
+  if(!D){$('#kpi').innerHTML='';$('#ch').innerHTML='';const E=ent();
+    $('#tb').innerHTML='<tr><td>⚙ Il me manque '+[!E.bats.length&&'la puissance des batteries',!E.grid&&'la puissance du réseau'].filter(Boolean).join(' et ')+'. Ouvre les réglages pour les choisir.</td></tr>';$('#nt').textContent='';return}
+  const today=zKey(new Date()),ks=Object.keys(D).sort().filter(k=>D[k].in>.05||D[k].sIn>.05),done=ks.filter(k=>k<zKey(new Date(Date.now()-864e5))&&D[k].rest<.05),lastK=done[done.length-1]||ks[ks.length-1],L=lastK?D[lastK]:null;
+  const kp=(t,v,u,s,cl='')=>`<div class="k"><span>${t}</span><b class="${cl}">${v}</b><i> ${u}</i><small>${s}</small></div>`;
+  $('#kpi').innerHTML=!L?kp('Pas encore de données','–','','les statistiques se remplissent heure par heure'):[
+    kp('🌙 Dernière nuit ('+dLab(lastK)+')',fr(L.in,1),'kWh','chargés pour '+fr(L.cost,2)+' € en heures creuses'+(L.col?' · '+CE[L.col]+' '+L.col:'')),
+    kp('🔋 Rendu en journée',fr(L.out,1),'kWh','évite '+fr(L.val,2)+' € · '+(L.in>0?Math.round(100*L.out/L.in):0)+' % de la charge'+(L.rest>.05?' · encore '+fr(L.rest,1)+' kWh en stock':'')),
+    kp('♨ Perte de conversion',fr(L.loss,1),'kWh',(L.in>0?Math.round(100*L.loss/L.in):0)+' % de la charge'+(sol?' · ☀ '+fr(Math.min(L.loss,L.sOut),1)+' kWh récupérés':'')),
+    sol?kp('☀ Solaire stocké',fr(L.sIn,1),'kWh','rendu '+fr(L.sOut,1)+' kWh = '+fr(L.sVal,2)+' € évités'+(C.vente>0?' · revente perdue '+fr(L.sCost,2)+' €':'')):kp('🔁 Rendement utilisé',fr(EFF(),1),'%',C.eff?'réglé à la main':'annoncé par les batteries'),
+    kp('💶 Bilan'+(sol?' nuit + soleil':''),sg(L.g),'€',sol?'nuit seule : '+sg(L.gn)+' €':'gain − coût',L.g>=0?'pos':'neg')].join('');
+  /* unités affichées : cycles, mois ou années */
+  const MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  const SRC=VIEW==='j'?D:(DATAL||D),SK=Object.keys(SRC).sort().filter(k=>SRC[k].in>.05||SRC[k].sIn>.05);
+  const F=['in','cost','out','val','sIn','sOut','sVal','sCost','loss','g','gn','rest','sRest'];
+  const grp=(fn)=>{const G={};for(const k of SK){const id=fn(k),o=G[id]||(G[id]={id,n:0});o.n++;for(const f of F)o[f]=(o[f]||0)+SRC[k][f]}return Object.values(G).sort((x,y)=>x.id<y.id?-1:1)};
+  let U;
+  if(VIEW==='j')U=SK.map(k=>Object.assign({id:k,n:1,lab:dLab(k),sh:dLab(k).replace(/\.$/,'').split(' ').slice(1).join(' '),cur:SRC[k].rest+SRC[k].sRest>.05||k>=zKey(new Date(Date.now()-864e5))},SRC[k]));
+  else if(VIEW==='m')U=grp(k=>k.slice(0,7)).map(o=>Object.assign(o,{lab:MOIS[+o.id.slice(5)-1]+' '+o.id.slice(0,4),sh:MOIS[+o.id.slice(5)-1].replace('.',''),cur:o.id===zKey(new Date()).slice(0,7)}));
+  else U=grp(k=>k.slice(0,4)).map(o=>Object.assign(o,{lab:'Année '+o.id,sh:o.id,cur:o.id===String(new Date().getFullYear())}));
+  $('#chT').textContent=VIEW==='j'?'Bilan par cycle (nuit + journée suivante)':VIEW==='m'?'Bilan par mois (12 derniers mois)':'Bilan par année';
+  /* graphique */
+  const sv=$('#ch'),W=sv.clientWidth||1200,Hh=innerWidth<700?190:230,pl=innerWidth<700?44:56,pr=10,pt=12,pb=26,ck=VIEW==='j'?U.slice(innerWidth<700?-10:-21):U,n=ck.length||1,bw=Math.min(VIEW==='a'?90:VIEW==='m'?54:36,(W-pl-pr)/n*.62);
+  const vals=ck.map(o=>({o,c:-o.cost-(sol?o.sCost:0),v:o.val,s:sol?o.sVal:0,g:sol?o.g:o.gn}));
+  const mx=Math.max(.2,...vals.map(x=>x.v+x.s)),mn=Math.min(-.2,...vals.map(x=>x.c)),Y=v=>pt+(mx-v)/(mx-mn)*(Hh-pt-pb);
+  let g=`<line x1="${pl}" x2="${W-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(160,200,255,.45)"/>`;
+  for(const t of [mx,mx/2,mn/2,mn])g+=`<text x="${pl-6}" y="${Y(t)+4}" text-anchor="end">${fr(t,VIEW==='j'?2:0)} €</text><line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="rgba(160,200,255,.08)"/>`;
+  vals.forEach((x,i)=>{const cx=pl+(i+.5)*(W-pl-pr)/n,x0=cx-bw/2;
+    g+=`<rect x="${x0}" y="${Y(0)}" width="${bw}" height="${Y(x.c)-Y(0)}" rx="4" fill="var(--cost)" opacity=".9"><title>${x.o.lab} · coût ${fr(-x.c,2)} €</title></rect>`;
+    g+=`<rect x="${x0}" y="${Y(x.v)}" width="${bw}" height="${Y(0)-Y(x.v)}" rx="4" fill="var(--hc)"><title>rendu nuit ${fr(x.v,2)} €</title></rect>`;
+    if(x.s>0)g+=`<rect x="${x0}" y="${Y(x.v+x.s)}" width="${bw}" height="${Y(x.v)-Y(x.v+x.s)}" rx="4" fill="var(--sun)"><title>rendu solaire ${fr(x.s,2)} €</title></rect>`;
+    g+=`<circle cx="${cx}" cy="${Y(x.g)}" r="5" fill="#fff" stroke="${x.g>=0?'#16a34a':'#ea580c'}" stroke-width="3"><title>bilan ${sg(x.g)} €</title></circle>`;
+    if(VIEW!=='j'&&Math.abs(x.g)>.005&&(innerWidth>=700||VIEW==='a'))g+=`<text x="${cx}" y="${Math.max(12,Y(Math.max(x.g,x.v+x.s))-8)}" text-anchor="middle" style="fill:${x.g>=0?'#86efac':'#fdba74'};font-weight:800">${sg(x.g)}</text>`;
+    if(innerWidth<700?(VIEW!=='j'||i%2===0):(n<=14||i%2===0))g+=`<text x="${cx}" y="${Hh-8}" text-anchor="middle">${innerWidth<700&&VIEW==='j'?x.o.sh.split(' ')[0]:innerWidth<700&&VIEW==='m'?x.o.sh.slice(0,3):x.o.sh}</text>`});
+  sv.setAttribute('height',Hh);sv.innerHTML=g;
+  /* tableau */
+  const rows=(VIEW==='j'?U.slice(-14):U).slice().reverse().map(o=>{const rc=o.loss>.05?Math.min(100,100*o.sOut/o.loss):null,gg=sol?o.g:o.gn,c1=VIEW==='j'&&SRC[o.id]&&SRC[o.id].col;
+    return `<tr><td>${VIEW==='j'?'🌙 ':'📅 '}${o.lab}${c1?' '+CE[c1]:''}${VIEW!=='j'?'<br><small>'+o.n+' cycle'+(o.n>1?'s':'')+'</small>':''}${o.cur?'<br><small>en cours</small>':''}</td><td>${o.in<.05?'–':fr(o.in,1)+' kWh<br><small>'+fr(o.cost,2)+' €</small>'}</td><td>${o.in<.05?'–':fr(o.out,1)+' kWh<br><small>'+fr(o.val,2)+' € · '+Math.round(100*o.out/o.in)+' %</small>'}</td>${sol?`<td>${o.sIn<.05?'–':fr(o.sIn,1)+' kWh<br><small>rendu '+fr(o.sOut,1)+' kWh · '+fr(o.sVal,2)+' €</small>'}</td>`:''}<td>${o.in<.05?'–':fr(o.loss,1)+' kWh'+(sol&&rc!=null&&o.sIn>.05?'<br><small>☀ récupérée '+Math.round(rc)+' %</small>':'')}</td><td class="${gg>=0?'pos':'neg'}">${sg(gg)} €</td></tr>`}).join('');
+  $('#tb').innerHTML=`<tr><th>${VIEW==='j'?'Cycle':VIEW==='m'?'Mois':'Année'}</th><th>Chargé la nuit (HC)</th><th>Rendu le jour (HP)</th>${sol?'<th>☀ Surplus solaire stocké</th>':''}<th>Perte de conversion</th><th>Bilan</th></tr>`+(rows||`<tr><td colspan="6">Aucun cycle sur la période.</td></tr>`);
+  try{const hs=[...document.querySelectorAll('#tb th')].map(x=>x.textContent);document.querySelectorAll('#tb tr').forEach(tr=>[...tr.children].forEach((td,i)=>{if(td.tagName==='TD'){td.dataset.l=hs[i]||'';if(i>0&&hs.length)td.innerHTML='<span class="v">'+td.innerHTML+'</span>'}}))}catch(e){}
+  const ks2=SK,all=ks2.map(k=>SRC[k]),tin=sum(all.map(o=>o.in)),tout=sum(all.map(o=>o.out)),tsi=sum(all.map(o=>o.sIn)),tso=sum(all.map(o=>o.sOut)),tls=sum(all.map(o=>o.loss)),tg=sum(all.map(o=>sol?o.g:o.gn)),tgn=sum(all.map(o=>o.gn));
+  const nbJ=VIEW==='j'?C.jours:365;
+  const hp=price(Date.now(),false),hc=price(Date.now(),true),seuil=100*hc/hp,ef=EFF();
+  $('#nt').innerHTML=`Sur ${ks2.length} cycles (${nbJ} jours) : chargé la nuit <b>${fr(tin,1)} kWh</b>, rendu <b>${fr(tout,1)} kWh</b>${tin>0?' ('+Math.round(100*tout/tin)+' %)':''}, perte de conversion <b>${fr(tls,1)} kWh</b>.`+
+    (sol?` ☀ Surplus solaire stocké <b>${fr(tsi,1)} kWh</b>, rendu <b>${fr(tso,1)} kWh</b> → la perte est récupérée à <b>${tls>.05?Math.round(Math.min(100,100*tso/tls)):0} %</b> par le soleil.`:'')+
+    ` Bilan total <b class="${tg>=0?'pos':'neg'}">${sg(tg)} €</b>${sol?' (nuit seule '+sg(tgn)+' €)':''}.<br>`+
+    (C.mode==='base'?'ℹ En tarif Base, charger la nuit ne rapporte rien : seul le surplus solaire stocké fait gagner.':`⚖ Pour gagner avec la charge de nuit seule, il faut rendre au moins <b>${Math.round(seuil)} %</b> de ce qui est chargé (HC ${fr(hc,4)} € / HP ${fr(hp,4)} €). Avec un rendement de <b>${fr(ef,1)} %</b> : ${ef>seuil?'gain d’environ '+fr(ef/100*hp-hc,3)+' € par kWh chargé':'perte d’environ '+fr(hc-ef/100*hp,3)+' € par kWh chargé'}.`)+
+    (sol?`<br>☀ Le surplus solaire stocké le jour est gratuit${C.vente>0?' (on déduit la revente perdue à '+fr(C.vente,4)+' €/kWh)':''} : rendu le soir, il évite des heures pleines et compense la perte de conversion de la nuit.`:'')+
+    (C.mode==='tempo'&&TCOL.length?'<br><small>Tempo : vraie couleur de chaque jour tant que Home Assistant garde l’historique du capteur (depuis le '+new Date(TCOL[0][0]).toLocaleDateString('fr-FR')+') ; avant, les jours sont comptés en bleu.</small>':'')+(DEMO?'<br><b>Mode démo</b> : chiffres inventés. Dans Home Assistant, le tableau lit tes statistiques horaires.':'<br><small>Calcul sur les moyennes horaires des statistiques de Home Assistant, mis à jour toutes les 5 minutes.</small>')}
+
+/* ---------- réglages ---------- */
+function settings(){const E=HASS?ent():{bats:[],grid:'',pv:''},tid=HASS?tempoId():'',ea=HASS?effAuto():null,inp=(id,v,st='.0001')=>`<input id="${id}" type="number" step="${st}" min="0" value="${v}">`;
+  $('#pn').innerHTML=`<button class="x" id="sx">✕</button><h3>⚙ Réglages</h3>
+  <h4>💶 Mon abonnement</h4>
+  <div class="md">${[['base','Base','un seul prix'],['hphc','Heures creuses','HP / HC, plages libres'],['tempo','Tempo','bleu · blanc · rouge']].map(([k,n,d])=>`<button data-m="${k}" class="${C.mode===k?'on':''}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+  <div class="ms" data-s="base"><label>Prix du kWh (€)${inp('sBase',C.base)}</label></div>
+  <div class="ms" data-s="hphc"><div class="g2"><label>Heures pleines (€/kWh)${inp('sHp',C.hp)}</label><label>Heures creuses (€/kWh)${inp('sHc',C.hc)}</label></div>
+    <label>Plages d’heures creuses <small>ex. 23:00-07:00 ou 01:30-07:30, 12:30-14:30</small><input id="sPl" type="text" value="${esc(C.plages)}"></label></div>
+  <div class="ms" data-s="tempo"><div class="g3"><span></span><b>Heures creuses</b><b>Heures pleines</b>
+    <b>🔵 Bleu</b>${inp('tbHC',C.tempo.bHC)}${inp('tbHP',C.tempo.bHP)}<b>⚪ Blanc</b>${inp('twHC',C.tempo.wHC)}${inp('twHP',C.tempo.wHP)}<b>🔴 Rouge</b>${inp('trHC',C.tempo.rHC)}${inp('trHP',C.tempo.rHP)}</div>
+    <button class="tiny" id="sTd">↺ Prix Tempo EDF d’août 2026</button>
+    <label>Plages d’heures creuses Tempo<input id="sPlT" type="text" value="${esc(C.tplages)}"></label>
+    <label>Capteur couleur du jour <small>${tid?'trouvé : '+tid:'ex. sensor.rte_tempo_couleur_actuelle (intégration RTE Tempo)'} · son historique donne la vraie couleur de chaque jour passé</small><input id="sTe" type="text" placeholder="${esc(tid||'sensor.…')}" value="${esc(C.tempoEnt)}"></label></div>
+  <h4>☀ Solaire</h4>
+  <label class="ck"><input type="checkbox" id="sSol" ${C.sol?'checked':''}> Compter le surplus solaire stocké, qui rattrape la perte de conversion</label>
+  <label>Prix de revente du surplus (€/kWh) <small>0 si tu ne revends pas</small>${inp('sV',C.vente)}</label>
+  <h4>🔌 Capteurs <small style="color:var(--mu);font-weight:600">(laisse vide pour la détection automatique)</small></h4>
+  <label>Puissance des batteries (W) <small>${E.bats.length?'trouvé : '+E.bats.join(', '):'aucune trouvée : capteurs « *_bat_in_out » des Zendure, séparés par des virgules'}</small><input id="sB" type="text" placeholder="sensor.…_bat_in_out, …" value="${esc(C.bats)}"></label>
+  <label class="ck"><input type="checkbox" id="sIb" ${C.invBat?'checked':''}> Inverser le signe batterie (coché = positif quand ça charge)</label>
+  <div class="g2"><label>Puissance réseau (W) <small>${E.grid?'trouvé : '+E.grid:'non trouvé'}</small><input id="sG" type="text" placeholder="${esc(E.grid||'sensor.…')}" value="${esc(C.grid)}"></label>
+  <label>Production solaire (W) <small>${E.pv?'trouvé : '+E.pv:'non trouvé'}</small><input id="sP" type="text" placeholder="${esc(E.pv||'sensor.…')}" value="${esc(C.pv)}"></label></div>
+  <label class="ck"><input type="checkbox" id="sIg" ${C.invGrid?'checked':''}> Inverser le signe réseau (le tableau attend positif = achat)</label>
+  <div class="g2"><label>Rendement aller-retour (%) <small>0 = automatique${ea?' ('+fr(ea,1)+' % annoncé par les batteries)':' (85 %)'}</small>${inp('sE',C.eff,'.1')}</label>
+  <label>Période analysée<select id="sJ">${[14,30,60,90].map(j=>`<option value="${j}" ${+C.jours===j?'selected':''}>${j} jours</option>`).join('')}</select></label></div>
+  <button class="ok" id="sOk">✔ Enregistrer</button>`;
+  let m=C.mode;const show=x=>{m=x;document.querySelectorAll('.md button').forEach(b=>b.classList.toggle('on',b.dataset.m===x));document.querySelectorAll('.ms').forEach(d=>d.style.display=d.dataset.s===x?'':'none')};show(m);
+  document.querySelectorAll('.md button').forEach(b=>b.onclick=()=>show(b.dataset.m));
+  $('#sTd').onclick=()=>{for(const k in TEMPO_DEF)$('#t'+k).value=TEMPO_DEF[k]};
+  $('#sx').onclick=()=>$('#ov').classList.remove('on');
+  $('#sOk').onclick=()=>{const g=id=>parseFloat(String($('#'+id).value).replace(',','.')),tx=id=>$('#'+id).value.trim();
+    if(m==='base'&&!(g('sBase')>0))return banner('💶 Prix invalide');
+    if(m==='hphc'&&(!(g('sHp')>0&&g('sHc')>0)||!parseR(tx('sPl')).length))return banner('💶 Prix ou plages invalides (ex. 23:00-07:00)');
+    if(m==='tempo'&&(['tbHC','tbHP','twHC','twHP','trHC','trHP'].some(id=>!(g(id)>0))||!parseR(tx('sPlT')).length))return banner('💶 Prix ou plages Tempo invalides');
+    Object.assign(C,{mode:m,base:g('sBase'),hp:g('sHp'),hc:g('sHc'),plages:tx('sPl'),tplages:tx('sPlT'),tempoEnt:tx('sTe'),
+      tempo:{bHC:g('tbHC'),bHP:g('tbHP'),wHC:g('twHC'),wHP:g('twHP'),rHC:g('trHC'),rHP:g('trHP')},sol:$('#sSol').checked,vente:Math.max(0,g('sV')||0),
+      bats:tx('sB'),invBat:$('#sIb').checked,grid:tx('sG'),invGrid:$('#sIg').checked,pv:tx('sP'),eff:g('sE')||0,jours:+$('#sJ').value,ok:1});
+    save();$('#ov').classList.remove('on');banner('✔ Réglages enregistrés');DATAL=null;refresh(true)};
+  $('#ov').classList.add('on')}
+$('#bSet').onclick=settings;
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=async()=>{VIEW=b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  if(VIEW!=='j'&&!DATAL){$('#tb').innerHTML='<tr><td>⏳ Lecture de 12 mois de statistiques…</td></tr>';await refreshLong(false)}render(DATA)});$('#bRef').onclick=()=>refresh(true);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').classList.remove('on')});
+window.addEventListener('resize',()=>{if(Object.keys(DATA).length)render(DATA)});
+
+/* ---------- démarrage ---------- */
+(async()=>{HASS=getHass();if(HASS)await loadRemote();await refresh(true);if(HASS&&!C.ok)setTimeout(()=>{banner('💶 Indique ton abonnement dans ⚙ Réglages');},1200)})();
+setInterval(()=>refresh(false),60000);setInterval(()=>{HASS=getHass()||HASS;chips()},10000);
+window.__bn={C,compute,ent,refresh,PRE,setView:v=>document.querySelector('.tabs button[data-v="'+v+'"]').click(),get DATA(){return DATA},get DATAL(){return DATAL}};
+</script>
+</body>
+</html>
