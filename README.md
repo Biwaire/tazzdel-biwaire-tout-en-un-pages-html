@@ -17,9 +17,35 @@ Les pages fonctionnent donc avec une installation Zendure, comme avant, ou Izypo
 
 Chaque page modifiée porte en tête un commentaire avec les crédits (création : tazzdel · détection Izypower / Isypower : Damien (Biwaire) · licence CC BY-NC-SA 4.0). Le « Tout en un 180 » et « Eco zendure 109 » sont ceux de tazzdel, avec seulement un commentaire de crédits et de licence en tête (création : tazzdel · licence CC BY-NC-SA 4.0).
 
+## Aperçu
+
+Le menu du Tout en un : touche un dashboard pour l'ouvrir, puis glisse le doigt pour passer au suivant.
+
+![Menu du Tout en un](images/menu-tout-en-un.jpg)
+
+Quelques dashboards (les valeurs affichées dépendent de tes capteurs) :
+
+![La Cité des Elfes](images/cite-des-elfes.jpg)
+![La Centrale souterraine](images/centrale-souterraine.jpg)
+![La Salle Énergie](images/salle-energie.jpg)
+![Les 4 saisons](images/quatre-saisons.jpg)
+![Les Chutes géantes](images/chutes-geantes.jpg)
+
+## Télécharger
+
+Pas besoin de compte GitHub. Deux possibilités :
+
+**1. Le zip de la release (le plus simple).** Sur la page du dépôt, dans la colonne de droite, clique sur **Releases**, puis sur la dernière version. Dans la section **Assets**, télécharge `tazzdel-biwaire-dashboards-html-release.zip`. Il contient uniquement le dossier `www` (les 53 fichiers). Décompresse-le sur ton PC : tu copieras ensuite les fichiers dans Home Assistant (voir *Installation*).
+
+**2. Tout le dépôt.** Clique sur le bouton vert **Code**, puis sur **Download ZIP**. Tu récupères le README, la licence et le dossier `www`.
+
+Le zip pèse environ 65 Mo (environ 90 Mo une fois décompressé).
+
+![Où télécharger le zip sur GitHub](images/telecharger-zip.png)
+
 ## Installation
 
-1. Télécharge le dossier [`www`](www) (ou le zip de la dernière [release](../../releases)).
+1. Télécharge les fichiers (voir *Télécharger* ci-dessus) et décompresse le zip.
 2. Copie les fichiers de ton choix dans `/config/www/` de Home Assistant (add-on *File editor*, dossier `www`, bouton *Upload*). Garde le nom exact des fichiers. Home Assistant refuse les fichiers de plus de 16 Mo : ici, le plus gros fichier (Eco zendure 109) pèse 7,6 Mo.
 3. Ajoute une carte **Page web** (`iframe`) dans ton dashboard :
 
